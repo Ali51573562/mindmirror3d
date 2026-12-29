@@ -32,7 +32,10 @@ export default function GiftCard(){
  <div className={s.brand}>MindMirror<span>3D</span></div>
  <article className={s.paper}>
  <Gift size={34} strokeWidth={1.3} color="#895735"/>
- {data?.covered&&<p>MindMirror3D is covering this sculpture and guidebook. No payment is needed.</p>}
+ {data?.covered&&(card&&!data.url?<div>
+   <p>Your personalized sculpture and guidebook are a gift from {card.from?.trim() || 'someone special'}.</p>
+   <p>Everything is taken care of. All that&apos;s left is to discover what makes you, you.</p>
+ </div>:<p>MindMirror3D is covering this sculpture and guidebook. No payment is needed.</p>)}
  <small>{!data?'Private invitation':!card?'Personalize your gift':data.url?'Your gift is ready':'A gift for you'}</small>
  {!data?<p>{status||'Opening your invitation…'}</p>:!card?
  <form onSubmit={e=>{e.preventDefault();load(Object.fromEntries(new FormData(e.currentTarget)))}}>
