@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabaseClient';
 import Navbar from '../../components/Navbar';
+import {bookletName,drawName} from '../../lib/bookletName';
 
 const ADMIN_EMAIL = 'ali51573562@gmail.com';
 
@@ -1870,8 +1871,8 @@ async function drawThankYouPage(doc, userName) {
     doc.setFont("Times", "normal");
     doc.setFontSize(12.5);
 
+    y += drawName(doc, `Dear ${nameToUse},`, leftMargin, y, usableWidth, 12.5, TEXT_COLOR) + 34.8;
     const body =
-        `Dear ${nameToUse},\n\n` +
         "Thank you for being part of the MindMirror3D journey.\n\n" +
         "Your sculpture and booklet were created with care, precision, and deep respect for who you are. " +
         "This is more than a report—it's a reflection of your inner landscape, your strengths, " +
@@ -1911,6 +1912,8 @@ async function drawThankYouPage(doc, userName) {
 
 // ---------- BOOKLET PDF GENERATION ----------
 const downloadPDF = async (row) => {
+  const firstName = await bookletName(row);
+  if (!firstName) throw Error('No confirmed recipient name');
   const jsPDFModule = await import('jspdf');
   const { jsPDF } = jsPDFModule;
 
@@ -1931,24 +1934,6 @@ const downloadPDF = async (row) => {
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   
-  // ---------- USER NAME HANDLING ----------
-  // (1) Full name from DB or fallback to email
-  const fullName =
-    safe(row.full_name) !== '—' ? safe(row.full_name) : safe(row.email);
-  
-  // (2) First name from DB OR derived from fullName
-  let firstName = safe(row.first_name);
-  
-  if (!firstName || firstName === '—') {
-    const base = (fullName || '').trim();
-    if (base.includes(' ')) {
-      firstName = base.split(' ')[0];
-    } else if (base.includes('@')) {
-      firstName = base.split('@')[0];
-    } else {
-      firstName = base || 'Friend';
-    }
-  }
 
   
 
@@ -1969,7 +1954,7 @@ const downloadPDF = async (row) => {
   const Y = pageHeight * 0.23;  // vertical position
   
   // Draw the name (left-aligned = begins exactly at X)
-  doc.text(coverName, X, Y, { align: 'left' });
+  drawName(doc, coverName, X, Y, pageWidth - 2*X, 28, '#FFFFFF');
   
   
 
@@ -2186,7 +2171,7 @@ const downloadPDF = async (row) => {
   doc.addPage();
   doc.addImage(backImg, 'JPEG', 0, 0, pageWidth, pageHeight);
 
-  const filename = `${(name || 'user')
+  const filename = `${firstName
     .replace(/[^a-z0-9@._-]/gi, '_')
     .toLowerCase()}_booklet.pdf`;
 
@@ -2368,7 +2353,7 @@ export default function AdminResultsPage() {
 
                 <div className="flex items-center gap-3">
                   <button
-                    onClick={() => downloadPDF(row)}
+                    onClick={() => downloadPDF(row).catch(()=>setError('Could not generate booklet. Verify the recipient name and gift selection.'))}
                     className="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-blue-700 transition"
                   >
                     Download Booklet PDF

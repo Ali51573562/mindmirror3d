@@ -68,6 +68,13 @@ export default async function handler(req,res){
   try{
     const row=await lookup(setup,key,card)
     if(!row)return res.status(404).end()
+    const token=setup?reader(key):key
+    if(process.env.NODE_ENV==='production'&&row.card&&matches(token)){
+      const bucket=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY).storage.from('private-gift-cards')
+      const path='booklet-names/'+hash(token)
+      const {error}=await bucket.upload(path,Buffer.from(JSON.stringify(row.card.to)),{upsert:false})
+      if(error&&Number(error.statusCode)!==409&&!(await bucket.download(path)).data)throw error
+    }
     return res.json({card:row.card,covered:matches(setup?reader(key):key),share:setup&&row.card?reader(key):undefined})
   }catch{return res.status(503).end()}
 }
