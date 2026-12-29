@@ -32,6 +32,7 @@ export default function GiftCard(){
  <div className={s.brand}>MindMirror<span>3D</span></div>
  <article className={s.paper}>
  <Gift size={34} strokeWidth={1.3} color="#895735"/>
+ {data?.covered&&<p>MindMirror3D is covering this sculpture and guidebook. No payment is needed.</p>}
  <small>{!data?'Private invitation':!card?'Personalize your gift':data.url?'Your gift is ready':'A gift for you'}</small>
  {!data?<p>{status||'Opening your invitation…'}</p>:!card?
  <form onSubmit={e=>{e.preventDefault();load(Object.fromEntries(new FormData(e.currentTarget)))}}>
@@ -52,7 +53,10 @@ export default function GiftCard(){
  <button onClick={async()=>{try{await navigator.clipboard.writeText(data.url);setStatus('Gift link copied.')}catch{setStatus('Select and copy the link below.')}}}>Copy Gift Link <Copy size={18}/></button>
  <input aria-label="Recipient link" readOnly value={data.url} onFocus={e=>e.target.select()}/>
  <p>Share only with {card.to}. Anyone with this link can read the note.</p>
- </>:<><Link href="/test-bigfive">Start My Personality Test <ArrowRight size={18}/></Link><p>Sign in if prompted, then choose the Big Five test.</p></>}
+ </>:data.covered?<><Link href="/profile" onClick={e=>{
+   try{sessionStorage.setItem('pendingGift',location.hash.slice(6))}
+   catch{e.preventDefault();setStatus('Enable browser storage to continue.')}
+ }}>Start My Personality Test <ArrowRight size={18}/></Link><p>Sign in and confirm the account you want to use for this gift.</p></>:<><Link href="/test-bigfive">Start My Personality Test <ArrowRight size={18}/></Link><p>Sign in if prompted, then choose the Big Five test.</p></>}
  </>}
  {data&&<div role="status">{status}</div>}
  </article></main>

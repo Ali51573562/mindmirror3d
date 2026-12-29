@@ -1,5 +1,6 @@
 import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto'
 import fs from 'node:fs'
+import {matches} from '../../lib/coveredGift.cjs'
 import {createClient} from '@supabase/supabase-js'
 
 const hash = value => createHash('sha256').update(value).digest('hex')
@@ -67,6 +68,6 @@ export default async function handler(req,res){
   try{
     const row=await lookup(setup,key,card)
     if(!row)return res.status(404).end()
-    return res.json({card:row.card,share:setup&&row.card?reader(key):undefined})
+    return res.json({card:row.card,covered:matches(setup?reader(key):key),share:setup&&row.card?reader(key):undefined})
   }catch{return res.status(503).end()}
 }

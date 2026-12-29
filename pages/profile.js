@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient';
 import Navbar from '../components/Navbar';
 import Link from 'next/link';
 import PersonalInfoForm from '../components/PersonalInfoForm';
+import GiftStep from '../components/GiftStep';
 import { trackFunnelEvent } from '../lib/funnel';
 
 export default function Profile() {
@@ -199,6 +200,7 @@ export default function Profile() {
             )}
 
             {/* CTA area */}
+            <GiftStep user={user} ready={hasBigFive && hasBasicNeeds}>
             {!orderStatus ? (
               <div className="mt-3">
                 {hasBigFive && hasBasicNeeds ? (
@@ -220,6 +222,7 @@ export default function Profile() {
                 <span className="text-green-600">Order received</span>
               </div>
             )}
+            </GiftStep>
 
             
           </div>
