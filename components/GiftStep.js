@@ -1,10 +1,11 @@
 import {useEffect,useState,useCallback} from 'react'
 import {supabase} from '../lib/supabaseClient'
+import GiftAddress from './GiftAddress'
 
 export default function GiftStep({user,ready,children}){
  const [state,set]=useState('checking')
  const [test,setTest]=useState(false)
- const run=useCallback(async action=>{
+ const run=useCallback(async (action,address)=>{
    if(!user)return
    set('checking')
    try{
@@ -12,7 +13,7 @@ export default function GiftStep({user,ready,children}){
      try{key=sessionStorage.getItem('pendingGift')}catch{}
      if(action==='request'&&test&&!key)throw Error()
      const token=(await supabase.auth.getSession()).data.session?.access_token
-     const response=await fetch('/api/covered-gift',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,key,account:user.id})})
+     const response=await fetch('/api/covered-gift',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,key,account:user.id,address,confirmed:!!address})})
      if(!response.ok)throw Error()
      const result=await response.json()
      setTest(!!result.test)
@@ -34,8 +35,9 @@ export default function GiftStep({user,ready,children}){
  <p>Claim your sculpture and guidebook for {user.email}? This permanently links the gift to this account. If this is the wrong account, log out first.</p>
  {button('Claim My Gift','claim')}
  </>:state==='requested'?<p>Gift request received. MindMirror3D will arrange delivery with you by email.</p>:<>
- <p>Both tests are included. When finished, return here to request your sculpture. {!test&&'We’ll arrange delivery by email.'}</p>
- {ready&&button('Request My Gift','request')}
+ {!ready&&<p>Complete both tests, then return here to confirm your shipping address.</p>}
+ {state==='invalid'&&<p>Please check your address and confirm again.</p>}
+ {ready&&<GiftAddress submit={address=>run('request',address)}/>}
  {state==='incomplete'&&<p>Both completed tests must be saved first.</p>}
  </>}
  </>}

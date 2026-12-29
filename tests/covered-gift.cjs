@@ -25,7 +25,12 @@ const run=(user,action,key)=>handle(db,{id:user},{action,key},bucket,id)
  assert.equal(await run('b','request'),'ordinary')
  assert.equal(await run('a','request'),'incomplete')
  data={bigfive_answers:Array(50).fill(2),basicneeds_answers:Array(35).fill(3)}
- await Promise.all([1,2].map(async()=>assert.equal(await run('a','request'),'requested')))
+ const address={name:'Sample',line1:'123 Example',city:'Sample',state:'CA',postal_code:'01234',country:'US'}
+ const submit=(address,confirmed=true)=>handle(db,{id:'a'},{action:'request',address,confirmed},bucket,id)
+ assert.equal(await submit(address,false),'invalid')
+ assert.equal(await submit({...address,postal_code:'abcde'}),'invalid')
+ await Promise.all([1,2].map(async()=>assert.equal(await submit(address),'requested')))
+ assert.equal(JSON.parse(await files.get('requests/'+id).text()).shipping_address.postal_code,'01234')
  assert.equal(files.size,3)
  assert.equal(await run('a','status'),'requested')
  console.log('Gift checks passed')
