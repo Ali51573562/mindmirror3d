@@ -32,10 +32,10 @@ export default function GiftCard(){
  <div className={s.brand}>MindMirror<span>3D</span></div>
  <article className={s.paper}>
  <Gift size={34} strokeWidth={1.3} color="#895735"/>
- {data?.covered&&card&&( !data.url?<div>
+ {data?.covered&&card&&!data.url&&<div>
    <p>Your personalized sculpture and guidebook are a gift from {card.from?.trim() || 'someone special'}.</p>
    <p>Everything is taken care of. All that&apos;s left is to discover what makes you, you.</p>
- </div>:<p>MindMirror3D is covering this sculpture and guidebook. No payment is needed.</p>)}
+ </div>}
  <small>{!data?'Private invitation':!card?'Personalize your gift':data.url?'Your gift is ready':'A gift for you'}</small>
  {!data?<p>{status||'Opening your invitation…'}</p>:!card?
  <form onSubmit={e=>{e.preventDefault();load(Object.fromEntries(new FormData(e.currentTarget)))}}>
@@ -56,7 +56,8 @@ export default function GiftCard(){
  <blockquote>{card.note}</blockquote>
  <strong>From {card.from}</strong>
  <hr/>
- <p>Your personality will guide the design of a sculpture made for you, with a guidebook that explains its symbols.</p>
+ {data.url?<p>Your message is saved. Copy the private gift link below and send it to {card.to}.</p>:
+ <p>Your personality will guide the design of a sculpture made for you, with a guidebook that explains its symbols.</p>}
  {data.url?<>
  <button onClick={async()=>{try{await navigator.clipboard.writeText(data.url);setStatus('Gift link copied.')}catch{setStatus('Select and copy the link below.')}}}>Copy Gift Link <Copy size={18}/></button>
  <input aria-label="Recipient link" readOnly value={data.url} onFocus={e=>e.target.select()}/>
