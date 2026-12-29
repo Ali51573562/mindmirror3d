@@ -1,5 +1,5 @@
 import {analyticsDatabase} from '../../lib/analyticsServer'
-import {covered,ownerTrials} from '../../lib/coveredGift.cjs'
+import {realGifts,ownerTrials} from '../../lib/coveredGift.cjs'
 
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
@@ -21,7 +21,7 @@ export default async function handler(req,res){
      const folder=prefix+'claims'
      const {data,error}=await bucket.list(folder)
      if(error)throw error
-     return Promise.all(data.filter(x=>prefix?ownerTrials.has(x.name):x.name===covered).map(async ({name})=>{
+     return Promise.all(data.filter(x=>prefix?ownerTrials.has(x.name):realGifts.has(x.name)).map(async ({name})=>{
        const claim=await read(folder+'/'+name)
        if(claim.user_id!==id)return null
        const recipient=await read('booklet-names/'+name)

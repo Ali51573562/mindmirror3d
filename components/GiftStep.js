@@ -17,12 +17,12 @@ export default function GiftStep({user,ready,children}){
      if(!response.ok)throw Error()
      const result=await response.json()
      setTest(!!result.test)
-     if(['claimed','requested'].includes(result.state)&&!result.test)sessionStorage.removeItem('pendingGift')
      set(result.state)
    }catch{set('error')}
  },[user,test])
  useEffect(()=>{run('status')},[run])
  if(state==='ordinary')return children
+ if(state==='choose')return <p>Reopen the gift link you want to continue with.</p>
  const button=(label,action)=><button className="mt-3 rounded-lg bg-stone-800 text-white p-3" onClick={()=>run(action)}>{label}</button>
  if(state==='checking')return <p>Checking account…</p>
  if(state==='error')return <div>Could not check your account. Confirm your email and sign in again if needed. {button('Retry','status')}</div>
