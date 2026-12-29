@@ -28,18 +28,14 @@ export default function GiftStep({user,ready,children}){
  if(state==='error')return <div>Could not check your account. Confirm your email and sign in again if needed. {button('Retry','status')}</div>
  if(state==='taken')return <div>This gift belongs to another account. Sign in with the account that claimed it. <button onClick={()=>{sessionStorage.removeItem('pendingGift');run('status')}}>Dismiss</button></div>
  return <div ref={node=>{if(node&&state==='available')node.scrollIntoView({block:'center'})}} className="mt-3 text-sm text-stone-700" role="status">
- <strong>Complimentary gift</strong>
- {test&&<p>Owner test only. No order or delivery.</p>}
- {test&&state==='requested'?<p>Test gift request received. No fulfillment will occur.</p>:<>
  {state==='available'?<>
  <p>Claim your sculpture and guidebook for {user.email}? This permanently links the gift to this account. If this is the wrong account, log out first.</p>
  {button('Claim My Gift','claim')}
- </>:state==='requested'?<p>Gift request received. MindMirror3D will arrange delivery with you by email.</p>:<>
+ </>:state==='requested'?<p>Thank you! Your gift order is complete. We’re creating it now and will send it to you soon.</p>:<>
  {!ready&&<p>Complete both tests, then return here to confirm your shipping address.</p>}
  {state==='invalid'&&<p>Please check your address and confirm again.</p>}
  {ready&&<GiftAddress submit={address=>run('request',address)}/>}
  {state==='incomplete'&&<p>Both completed tests must be saved first.</p>}
- </>}
  </>}
  </div>
 }
